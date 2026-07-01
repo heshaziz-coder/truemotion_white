@@ -92,13 +92,13 @@ function loadFrame(i) {
 }
 
 async function loadFrames() {
-  // Phase 1 — first 12 frames for fast first paint
+  // Phase 1 — first 12 frames in parallel for fast first paint
   const phase1 = Math.min(12, TOTAL_FRAMES);
-  for (let i = 0; i < phase1; i++) await loadFrame(i);
+  await Promise.all(Array.from({ length: phase1 }, (_, i) => loadFrame(i)));
   drawFrame(0);
 
-  // Phase 2 — rest in background
-  for (let i = phase1; i < TOTAL_FRAMES; i++) await loadFrame(i);
+  // Phase 2 — rest in parallel
+  await Promise.all(Array.from({ length: TOTAL_FRAMES - phase1 }, (_, i) => loadFrame(i + phase1)));
 
   hideLoader();
 }
